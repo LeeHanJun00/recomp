@@ -189,6 +189,9 @@ const PRIOR = {label:"9/19 (운동하던 때)", weight:85.8, bf:19.6, smm:39.7};
 const START = "2026-11-13";
 const PROTEIN = 160;
 const ROT = ["push","pull","legs"];
+// 요일 고정: 일0 월1 화2 수3 목4 금5 토6
+const WEEK = ["rest","push","pull","legs","push","pull","rest"];
+function nextPlanned(d){ const x=parse(d); for(let i=1;i<=7;i++){ const y=new Date(x); y.setDate(x.getDate()+i); const t=WEEK[y.getDay()]; if(t!=="rest") return {t, dow:y.getDay()}; } return {t:"push",dow:1}; }
 const TYPES = {
   push:{name:"밀기", sub:"가슴 · 어깨 · 삼두", c:"var(--push)", ex:[
     ["바벨 벤치프레스",4,"6~10","스팟터 없으면 안전바 세팅"],["덤벨 인클라인 벤치",4,"6~10"],["숄더 프레스 머신",3,"8~10"],
@@ -197,7 +200,7 @@ const TYPES = {
     ["어시스트 풀업",3,"6~10","맨몸으로 되면 보조 없이"],["랫풀다운 (와이드 그립)",4,"8~12"],["시티드 케이블 로우 (좁은 그립)",4,"8~12"],
     ["어시스트 풀업 (2차)",3,"6~10","보조 무게 조금 더 걸고 자세 위주로"],["리버스 펙덱 플라이",4,"12~20"],["덤벨 컬",4,"8~12"]]},
   legs:{name:"하체", sub:"하체 · 엉덩이 · 측면 어깨", c:"var(--legs)", ex:[
-    ["레그프레스",4,"8~12"],["핵스쿼트 머신",4,"6~10","없으면 스미스 스쿼트"],["레그컬",5,"10~15","라잉 또는 스탠딩"],
+    ["레그프레스",5,"8~12"],["핵스쿼트 머신",5,"6~10","없으면 스미스 스쿼트"],["레그컬",5,"10~15","라잉 또는 스탠딩"],
     ["레그 익스텐션",5,"12~15"],["덤벨 사이드 레터럴 레이즈",4,"12~20","어깨 너비 추가 자극"]]},
   rest:{name:"휴식", sub:"완전 휴식 · 걷기만", c:"var(--rest)", ex:[]}
 };
@@ -253,8 +256,7 @@ function saveState(){
 function typeFor(d){
   const rec = S.days[d];
   if(rec && rec.type) return rec.type;
-  if(parse(d).getDay()===0) return "rest";
-  return ROT[S.state.next||0];
+  return WEEK[parse(d).getDay()];
 }
 function lastSession(type, exName, before){
   const keys = Object.keys(S.days).filter(k => k<before).sort().reverse();
@@ -406,7 +408,7 @@ function renderToday(v){
   }
   sec.append(chips);
 
-  sec.append(el(`<div class="dayhead" style="--c:${T.c}"><div class="plate">${T.name[0]}</div><div><h2>${T.name} 데이</h2><p>${T.sub}${type!=="rest" && !rec.done ? " · 순환 순서대로 골랐어요" : ""}</p></div></div>`));
+  sec.append(el(`<div class="dayhead" style="--c:${T.c}"><div class="plate">${T.name[0]}</div><div><h2>${T.name} 데이</h2><p>${T.sub}${type!=="rest" && !rec.done ? " · 요일 고정 루틴" : ""}</p></div></div>`));
 
   if(type==="rest"){
     sec.append(el(`<div class="row"><div><div class="t">오늘은 쉬는 날</div><div class="s">근육은 쉬는 동안 자라요. 걷기 8,000보 정도면 충분해요.</div></div></div>`));
@@ -472,7 +474,7 @@ function renderToday(v){
     else { msg.textContent = "자동 복사가 안 돼서 아래 글을 길게 눌러 전체 선택 후 복사해 주세요."; area.hidden = false; area.focus(); area.select(); }
   };
   sec.append(cpBox);
-  if(rec.done && type!=="rest") sec.append(el(`<p class="s" style="text-align:center;color:var(--muted);margin:0">다음 운동은 <b>${TYPES[ROT[S.state.next]].name}</b>예요. 몸 기록 탭에서 체중과 단백질도 적어주세요.</p>`));
+  if(rec.done && type!=="rest") sec.append(el(`<p class="s" style="text-align:center;color:var(--muted);margin:0">다음 운동은 <b>${DOW[nextPlanned(TODAY).dow]}요일 ${TYPES[nextPlanned(TODAY).t].name}</b>예요. 몸 기록 탭에서 체중과 단백질도 적어주세요.</p>`));
   v.append(sec);
 }
 
