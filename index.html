@@ -797,8 +797,7 @@ function historyText(which){
         if(!ls){ out.push(`  · ${n}: 기록 없음`); continue; }
         sets = ls.sets.filter(x=>x&&x.w!=null&&x.r!=null); tag = ` (${md(ls.date)})`;
       }
-      const up = sets.length>=cnt && sets.slice(0,cnt).every(x=>x.r>=upRep(n,range));
-      out.push(`  · ${n}${tag}: ${fmtSets(sets)}${up?(LOWER_BETTER(n)?"  ↓ 다음엔 보조 무게 내리기":"  ↑ 다음엔 무게 올리기"):""}`);
+      out.push(`  · ${n}${tag}: ${fmtSets(sets)}`);
     }
     out.push("");
   }
