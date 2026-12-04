@@ -70,6 +70,7 @@ section{display:flex;flex-direction:column;gap:12px;margin-top:18px}
 .sn.wu{color:var(--c);font-weight:700}
 .del{width:44px;height:40px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--faint);cursor:pointer;font-size:16px}
 .addwu{margin-top:8px;font:600 12.5px inherit;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer;width:100%}
+.varsel{display:flex;gap:6px;margin:8px 0 2px}.varsel button{flex:1;font:600 13px inherit;padding:7px 0;border-radius:8px;border:1.5px solid var(--line);background:var(--sunk);color:var(--muted);cursor:pointer}.varsel button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--fg)}
 .exsel{width:100%;font:600 15px inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);margin-bottom:8px}
 .sets{display:grid;grid-template-columns:28px 1fr 1fr 44px;gap:6px 8px;align-items:center;margin-top:10px}
 .sets .h{font-size:11px;color:var(--faint);font-weight:700;letter-spacing:.06em}
@@ -211,6 +212,17 @@ const TYPES = {
     ["레그 익스텐션",5,"12~15"],["덤벨 사이드 레터럴 레이즈",4,"12~20","어깨 너비 추가 자극"]]},
   rest:{name:"휴식", sub:"완전 휴식 · 걷기만", c:"var(--rest)", ex:[]}
 };
+// 같은 자리에서 기구를 골라 하는 종목 (기록은 종목별로 따로 쌓임)
+const VARIANTS = {"바벨 벤치프레스":[
+  ["바벨 벤치프레스","6~10","봉 포함 총무게로 입력 · 스팟터 없으면 안전바 세팅","바벨"],
+  ["스미스 벤치프레스","8~12","원판 무게만 입력 · 봉 무게는 기계마다 달라요","스미스"]]};
+function pickVar(slot, rec){
+  const v=VARIANTS[slot]; if(!v) return null;
+  const has = n => rec && rec.ex && (rec.ex[n]||[]).some(x=>x&&(x.w!=null||x.r!=null));
+  const want = (rec&&rec.var&&rec.var[slot]) || (v.find(x=>has(x[0]))||[])[0] || (S.state&&S.state.var&&S.state.var[slot]);
+  return v.find(x=>x[0]===want) || v[0];
+}
+function exFor(type, rec){ return TYPES[type].ex.map(([n,c,r,a]) => { const p=pickVar(n,rec); return p ? [p[0],c,p[1],p[2],n] : [n,c,r,a,n]; }); }
 const PHASES = [
   {w:[1,8], name:"1단계 · 습관과 자세", tip:"복합 운동은 세트마다 1~2개 여유, 고립 운동 마지막 세트는 한계까지."},
   {w:[9,16], name:"2단계 · 근성장 본격화", tip:"무게를 올리고 마지막 세트는 1~2개 여유까지."},
@@ -450,7 +462,7 @@ function renderToday(v){
     sec.append(el(`<div class="row"><div><div class="t">오늘은 쉬는 날</div><div class="s">근육은 쉬는 동안 자라요. 걷기 8,000보 정도면 충분해요.</div></div></div>`));
   }
   rec.ex = rec.ex || {};
-  for(const [name,sets,range,alt] of T.ex){
+  for(const [name,sets,range,alt,slot] of exFor(type,rec)){
     const last = lastSession(type,name,TODAY);
     const cur = rec.ex[name] = rec.ex[name] || [];
     const best = bestBefore(name, TODAY);
@@ -460,6 +472,15 @@ function renderToday(v){
       <div class="last">${last ? "지난번 "+last.sets.filter(s=>s&&s.w!=null).map(s=>`${fmt(s.w)}×${s.r}`).join(", ") : "첫 기록이에요 · 가벼운 무게로 자세부터"}${hitTop?'<span class="up">↑ 무게 올릴 때</span>':""}${last?'<button class="fill">지난번대로 채우기</button>':""}</div>
       <div class="sets"><span class="h">SET</span><span class="h">KG</span><span class="h">REPS</span><span></span></div>
     </div>`);
+    if(VARIANTS[slot]){
+      const vs = el(`<div class="varsel" role="group" aria-label="기구 선택"></div>`);
+      for(const [vn,,,lab] of VARIANTS[slot]){
+        const b = el(`<button aria-pressed="${vn===name}">${lab}</button>`);
+        b.onclick = () => { if(vn===name) return; rec.var=rec.var||{}; rec.var[slot]=vn; S.state.var=S.state.var||{}; S.state.var[slot]=vn; saveState(); save(TODAY); render(); };
+        vs.append(b);
+      }
+      card.querySelector(".ex-top").after(vs);
+    }
     const grid = card.querySelector(".sets");
     const prBox = el(`<div class="pr" hidden></div>`);
     const plateBox = name==="바벨 벤치프레스" ? el(`<div class="platecalc"></div>`) : null;
@@ -532,8 +553,9 @@ function renderToday(v){
 
   const btn = el(`<button class="btn" id="donebtn" style="--c:${T.c}"></button>`);
   function updateDoneBtn(){
-    const total = T.ex.reduce((a,e)=>a+e[1],0);
-    const done = T.ex.reduce((a,[n,c])=>a+(rec.ex[n]||[]).slice(0,c).filter(s=>s&&s.ok).length,0);
+    const L = exFor(type,rec);
+    const total = L.reduce((a,e)=>a+e[1],0);
+    const done = L.reduce((a,[n,c])=>a+(rec.ex[n]||[]).slice(0,c).filter(s=>s&&s.ok).length,0);
     btn.textContent = rec.done ? "완료한 운동 · 다시 열기" : `운동 완료 (${done}/${total} 세트)`;
     btn.className = rec.done ? "btn ghost" : "btn";
   }
@@ -722,7 +744,7 @@ function exSeries(name){
 }
 function renderExChart(sec){
   sec.append(el(`<h2 style="margin-top:8px">종목별 성장</h2>`));
-  const names=[]; for(const t of ["push","pull","legs"]) for(const e of TYPES[t].ex) if(!names.includes(e[0])) names.push(e[0]);
+  const names=[]; for(const t of ["push","pull","legs"]) for(const e of TYPES[t].ex) for(const n of (VARIANTS[e[0]]||[[e[0]]]).map(x=>x[0])) if(!names.includes(n)) names.push(n);
   const saved = (S.state && S.state.exChart) || names[0];
   const sel = el(`<select class="exsel" aria-label="종목 선택">${names.map(n=>`<option${n===saved?" selected":""}>${n}</option>`).join("")}</select>`);
   const box = el(`<div></div>`);
@@ -764,7 +786,7 @@ function historyText(which){
     out.push(`━━━ ${T.name} (${T.sub}) ━━━`);
     if(!days.length){ out.push("기록 없음",""); continue; }
     const k = days[days.length-1], d = parse(k), r = S.days[k];
-    for(const [n,cnt,range] of T.ex){
+    for(const [n,cnt,range] of exFor(t,r)){
       const sets = (r.ex[n]||[]).filter(x=>x&&x.w!=null&&x.r!=null);
       if(!sets.length){ out.push(`  · ${n}: 기록 없음`); continue; }
       const up = sets.length>=cnt && sets.slice(0,cnt).every(x=>x.r>=upRep(n,range));
