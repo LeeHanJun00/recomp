@@ -472,7 +472,7 @@ function renderToday(v){
     const hitTop = last && last.sets.length>=sets && last.sets.slice(0,sets).every(s=>s && s.r!=null && s.r>=upRep(name,range));
     const card = el(`<div class="ex" style="--c:${T.c}">
       <div class="ex-top"><div class="ex-name">${name}${alt?`<span style="display:block;font-weight:500;font-size:12px;color:var(--muted)">${alt}</span>`:""}</div><div class="target">${sets} × ${range}</div></div>
-      <div class="last">${last ? "지난번 "+last.sets.filter(s=>s&&s.w!=null).map(s=>`${fmt(s.w)}×${s.r}`).join(", ") : "첫 기록이에요 · 가벼운 무게로 자세부터"}${hitTop?'<span class="up">↑ 무게 올릴 때</span>':""}${last?'<button class="fill">지난번대로 채우기</button>':""}</div>
+      <div class="last">${last ? "지난번 "+last.sets.filter(s=>s&&s.w!=null).map(s=>`${fmt(s.w)}×${s.r}`).join(", ") : "첫 기록이에요 · 가벼운 무게로 자세부터"}${hitTop?`<span class="up">${LOWER_BETTER(name)?"↓ 보조 무게 내릴 때":"↑ 무게 올릴 때"}</span>`:""}${last?'<button class="fill">지난번대로 채우기</button>':""}</div>
       <div class="sets"><span class="h">SET</span><span class="h">KG</span><span class="h">REPS</span><span></span></div>
     </div>`);
     if(VARIANTS[slot]){
@@ -575,7 +575,7 @@ function renderToday(v){
   cpBox.querySelector("#cp-now").onclick = async () => {
     const txt = historyText("all"), area = cpBox.querySelector("#cp-now-area"), msg = cpBox.querySelector("#cp-now-msg");
     area.value = txt;
-    if(await copyText(txt)){ msg.textContent = "복사했어요. 대화창에 붙여넣으면 돼요."; area.hidden = true; }
+    if(await copyText(txt)){ msg.textContent = "복사했어요. 붙여넣기가 안 되면 아래 글을 길게 눌러 복사해 주세요."; area.hidden = false; }
     else { msg.textContent = "자동 복사가 안 돼서 아래 글을 길게 눌러 전체 선택 후 복사해 주세요."; area.hidden = false; area.focus(); area.select(); }
   };
   sec.append(cpBox);
@@ -786,14 +786,19 @@ function historyText(which){
   for(const t of order){
     const T = TYPES[t];
     const days = Object.keys(S.days).sort().filter(k => { const r=S.days[k]; return r.type===t && r.ex && Object.values(r.ex).some(a=>(a||[]).some(x=>x&&x.w!=null&&x.r!=null)); });
-    out.push(`━━━ ${T.name} (${T.sub}) ━━━`);
-    if(!days.length){ out.push("기록 없음",""); continue; }
-    const k = days[days.length-1], d = parse(k), r = S.days[k];
+    if(!days.length){ out.push(`━━━ ${T.name} (${T.sub}) ━━━`, "기록 없음",""); continue; }
+    const k = days[days.length-1], r = S.days[k];
+    const md = x => { const q=parse(x); return `${q.getMonth()+1}/${q.getDate()} ${DOW[q.getDay()]}`; };
+    out.push(`━━━ ${T.name} (${T.sub}) · ${md(k)} ━━━`);
     for(const [n,cnt,range] of exFor(t,r)){
-      const sets = (r.ex[n]||[]).filter(x=>x&&x.w!=null&&x.r!=null);
-      if(!sets.length){ out.push(`  · ${n}: 기록 없음`); continue; }
+      let sets = (r.ex[n]||[]).filter(x=>x&&x.w!=null&&x.r!=null), tag = "";
+      if(!sets.length){
+        const ls = lastSession(t, n, k);
+        if(!ls){ out.push(`  · ${n}: 기록 없음`); continue; }
+        sets = ls.sets.filter(x=>x&&x.w!=null&&x.r!=null); tag = ` (${md(ls.date)})`;
+      }
       const up = sets.length>=cnt && sets.slice(0,cnt).every(x=>x.r>=upRep(n,range));
-      out.push(`  · ${n}: ${fmtSets(sets)}${up?"  ↑ 다음엔 무게 올리기":""}`);
+      out.push(`  · ${n}${tag}: ${fmtSets(sets)}${up?(LOWER_BETTER(n)?"  ↓ 다음엔 보조 무게 내리기":"  ↑ 다음엔 무게 올리기"):""}`);
     }
     out.push("");
   }
@@ -801,7 +806,12 @@ function historyText(which){
 }
 async function copyText(txt){
   try{ await navigator.clipboard.writeText(txt); return true; }catch(e){}
-  try{ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="absolute"; ta.style.left="-9999px"; document.body.append(ta); ta.select(); const ok=document.execCommand("copy"); ta.remove(); return ok; }catch(e){ return false; }
+  try{
+    const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+    const ok=document.execCommand("copy"); ta.remove(); return ok;
+  }catch(e){ return false; }
 }
 function renderCopy(sec){
   sec.append(el(`<h2 style="margin-top:8px">최근 운동 기록 복사</h2>`));
@@ -809,7 +819,7 @@ function renderCopy(sec){
   box.querySelector("#cp-all").onclick = async () => {
     const txt = historyText("all"), area = box.querySelector("#cp-area"), msg = box.querySelector("#cp-msg");
     area.value = txt;
-    if(await copyText(txt)){ msg.textContent = "복사했어요. 대화창에 붙여넣으면 돼요."; area.hidden = true; }
+    if(await copyText(txt)){ msg.textContent = "복사했어요. 붙여넣기가 안 되면 아래 글을 길게 눌러 복사해 주세요."; area.hidden = false; }
     else { msg.textContent = "자동 복사가 안 돼서 아래 글을 길게 눌러 전체 선택 후 복사해 주세요."; area.hidden = false; area.focus(); area.select(); }
   };
   sec.append(box);
