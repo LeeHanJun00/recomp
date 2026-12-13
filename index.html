@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="리컴프">
+<meta name="apple-mobile-web-app-title" content="초지일관">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>리컴프 로그북</title>
+<title>초지일관</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 /* 한 손으로 쓰는 헬스장 기록장: 위에는 오늘 진행률, 운동마다 카드 하나, 아래 탭 4개. 원판 색으로 세 가지 운동 날을 구분해요. */
@@ -217,7 +217,7 @@ body.resting .wrap{padding-bottom:200px}
 
 <div class="wrap">
   <header class="top">
-    <div class="brand">리컴프 로그북<small id="dateline">불러오는 중</small></div>
+    <div class="brand">초지일관<small id="dateline">불러오는 중</small></div>
     <div class="pills"><span class="pill" id="weekpill"></span><span class="pill" id="ddaypill" hidden></span></div>
   </header>
   <main id="view"></main>
@@ -1151,7 +1151,7 @@ async function exportData(){
   const name = `recomp-backup-${TODAY}.json`;
   const file = new File([payload], name, {type:"application/json"});
   let ok = false;
-  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"리컴프 로그북 백업"}); ok = true; } }
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"초지일관 백업"}); ok = true; } }
   catch(e){ if(e && e.name==="AbortError") return; }
   if(!ok){ const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   S.lastBackup = TODAY; save(); backupNote();
@@ -1180,7 +1180,7 @@ function importData(file, msgEl){
       const [yes, no] = msgEl.querySelectorAll("button");
       yes.onclick = () => { S.days = v.days; S.state = (v.state && typeof v.state==="object") ? v.state : {next:0}; loadOK = true; save(); writeStatus(); render(); note("백업을 불러왔어요"); };
       no.onclick = () => msgEl.replaceChildren();
-    }catch(e){ msgEl.replaceChildren(el(`<div class="banner">이 파일은 리컴프 로그북 백업이 아니에요. "백업 저장"으로 만든 .json 파일을 골라주세요.</div>`)); }
+    }catch(e){ msgEl.replaceChildren(el(`<div class="banner">이 파일은 초지일관 백업이 아니에요. "백업 저장"으로 만든 .json 파일을 골라주세요.</div>`)); }
   };
   fr.readAsText(file);
 }
@@ -1208,7 +1208,7 @@ async function renderNotify(sec){
   const body = box.querySelector("div");
   const say = h => body.replaceChildren(...[...el(`<div>${h}</div>`).childNodes]);
   if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){ say(`<span class="hint">이 브라우저는 알림을 지원하지 않아요. 홈 화면에 설치한 앱에서 열어주세요.</span>`); return; }
-  if(Notification.permission==="denied"){ say(`<span class="hint">알림이 차단돼 있어요. 폰 설정 → 애플리케이션 → 리컴프(또는 Chrome) → 알림에서 허용해주세요.</span>`); return; }
+  if(Notification.permission==="denied"){ say(`<span class="hint">알림이 차단돼 있어요. 폰 설정 → 애플리케이션 → 초지일관(또는 Chrome) → 알림에서 허용해주세요.</span>`); return; }
   say(`<span class="hint">확인하는 중…</span>`);
   const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 4000))]);
   if(!reg){ say(`<span class="hint">알림 준비가 안 됐어요. 앱을 껐다 켠 뒤 다시 열어주세요.</span>`); return; }
