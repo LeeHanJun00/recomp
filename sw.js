@@ -1,6 +1,6 @@
 // 앱 파일을 폰에 캐시해서 오프라인(헬스장 지하 등)에서도 열리게 하고, 밤 9시 알림을 받습니다.
 // 앱을 수정해서 다시 올릴 때는 아래 버전 숫자를 올려주세요.
-const CACHE = "recomp-v65";
+const CACHE = "recomp-v66";
 const STATUS = "recomp-status";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -30,16 +30,26 @@ self.addEventListener("fetch", e => {
 // ---- 밤 9시 알림 ----
 const pad = n => String(n).padStart(2, "0");
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const CONTRACT = ["2026-11-13", "2027-02-04"]; // 평일 인스타 인증이 필요한 기간
 self.addEventListener("push", e => {
   e.waitUntil((async () => {
-    let done = false;
+    let st = {};
     try {
       const r = await (await caches.open(STATUS)).match("./__status");
-      if (r) done = (await r.json()).bodyDone === today();
+      if (r) st = await r.json();
     } catch (_) {}
     let data = {};
     try { data = e.data ? e.data.json() : {}; } catch (_) {}
-    if (done) {
+    const t = today(), dow = new Date().getDay();
+    const bodyDone = st.bodyDone === t, certDone = st.certDone === t;
+    const certDay = dow > 0 && dow < 6 && t >= CONTRACT[0] && t <= CONTRACT[1];
+    if (certDay && !certDone) {
+      return self.registration.showNotification("인스타 인증 올렸어요?", {
+        body: "오늘 23:59까지 워치 운동 사진을 부계정에 올려야 출석이에요." + (bodyDone ? "" : " 몸 기록도 같이 적어주세요."),
+        icon: "icon-192.png", badge: "icon-192.png", tag: "daily", requireInteraction: true, data: { url: "./#today" }
+      });
+    }
+    if (bodyDone) {
       return self.registration.showNotification("오늘 기록 완료", {
         body: "수고했어요. 푹 자는 것도 운동이에요.", icon: "icon-192.png", badge: "icon-192.png", tag: "daily", silent: true
       });
