@@ -40,7 +40,7 @@ button{font-family:inherit}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
 .brand{font-family:var(--display);font-size:21px;letter-spacing:.5px;line-height:1}
-.brand small{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted);letter-spacing:0;margin-top:6px;font-weight:500}
+.brand small{display:block;white-space:nowrap;font-family:var(--body);font-size:12.5px;color:var(--muted);letter-spacing:0;margin-top:6px;font-weight:500}
 .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pill{font-family:var(--mono);font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .pill.hot{background:color-mix(in srgb,var(--push) 16%,var(--surface));color:var(--push)}
@@ -210,7 +210,50 @@ body.resting .wrap{padding-bottom:200px}
 .modal .box p{margin:0;color:var(--muted);font-size:14px}
 .modal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .modal .big{font-family:var(--display);font-size:28px;line-height:1.2}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* 성취: 도장, 달력 동그라미, 체인, 레벨, 배지 */
+.stamp{width:96px;height:96px;margin:4px auto 0;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:400 34px var(--display);box-shadow:inset 0 0 0 8px color-mix(in srgb,#000 18%,var(--c)),0 0 0 5px color-mix(in srgb,var(--c) 28%,transparent);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{transform:scale(2.6) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+.circ{position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;overflow:visible}
+.cal .c.st{padding-top:7px}
+.cal .c.st .ic{display:none}
+.circ path{fill:none;stroke:var(--tc);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}
+.gold .circ path{stroke:#d4a017;stroke-width:4}
+.draw .circ path{animation:draw .8s .45s ease-out both}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.cal .c.st{border-color:transparent;background:color-mix(in srgb,var(--tc) 9%,var(--surface))}
+.cal .c.st .k{color:var(--tc)}
+.cal .c.pw::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-4px;height:4px;background:#d4a017;border-radius:2px}
+.done-box{max-height:88vh;overflow-y:auto;gap:10px!important}
+.statg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:left}
+.statg div{background:var(--sunk);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.statg b{font:600 18px var(--mono)} .statg span{font-size:11.5px;color:var(--muted)}
+.wstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wstrip .c{position:relative;aspect-ratio:1;border-radius:10px;background:var(--sunk);display:grid;place-items:center;font:700 13px var(--body);color:var(--muted)}
+.wstrip .c.st{color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,var(--surface))}
+.news{display:flex;flex-direction:column;gap:6px;text-align:left}
+.news div{border-radius:10px;padding:8px 10px;background:color-mix(in srgb,#d4a017 14%,var(--surface));font-size:13.5px}
+.news div.pr{background:color-mix(in srgb,#e8590c 12%,var(--surface))}
+.chain{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
+.lk{height:14px;border-radius:999px;border:2.5px solid var(--line);background:transparent}
+.lk.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.lk.gold{border-color:#d4a017;background:color-mix(in srgb,#d4a017 35%,transparent)}
+.lk.miss{border-color:var(--bad);border-style:dashed}
+.lk.now{box-shadow:0 0 0 2px var(--fg)}
+.lvl{display:flex;gap:12px;align-items:center}
+.lvl .e{font-size:34px;line-height:1}
+.ladder{display:flex;justify-content:space-between;gap:4px;font-size:11px;color:var(--muted);text-align:center}
+.ladder span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.4;filter:grayscale(1)}
+.ladder span.on{opacity:1;filter:none;color:var(--fg);font-weight:700}
+.ladder span i{font-style:normal;font-size:20px}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bd{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.bd i{font-style:normal;font-size:26px;line-height:1.1}
+.bd b{font-size:12px;line-height:1.3}
+.bd span{font-size:10.5px;color:var(--muted);line-height:1.3}
+.bd.lock i{filter:grayscale(1);opacity:.3}
+.bd.lock b{color:var(--muted)}
+.bd.new{border-color:#d4a017;box-shadow:0 0 0 1px #d4a017}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -218,7 +261,7 @@ body.resting .wrap{padding-bottom:200px}
 <div class="wrap">
   <header class="top">
     <div class="brand">초지일관<small id="dateline">불러오는 중</small></div>
-    <div class="pills"><span class="pill" id="weekpill"></span><span class="pill" id="ddaypill" hidden></span></div>
+    <div class="pills"><span class="pill" id="lvpill"></span><span class="pill hot" id="streakpill" hidden></span><span class="pill" id="ddaypill" hidden></span></div>
   </header>
   <main id="view"></main>
   <p class="note" id="savenote">이 폰에만 저장돼요</p>
@@ -416,37 +459,13 @@ function missedWeekdays(){
   return out;
 }
 
-// ================= 루틴 체크 =================
-const V2_FROM = "2026-12-14"; // 이 날 전까지는 예전 앱의 루틴 항목으로 계산 (치킨 진행도 유지)
-function oldRoutineItems(d){
-  const dow = parse(d).getDay();
-  return [["wake"],...(dow!==0 ? [["gym"]] : []),["bf"],...(d>=addDays(START,14) && dow!==0 && dow!==6 ? [["career"]] : []),["shake"],["dinner"],["noalc"],["log"],["read"],["sleep"]];
-}
-function routineItems(d){
-  const wd = isWeekday(d);
-  return [
-    ["wake","06:00","기상 + 공복 체중"],
-    ...(wd ? [["gym","06:10","헬스장 운동"]] : [["run","주말","야외 러닝 5km (피곤하면 빠른 걷기)"]]),
-    ["bf","07:50","아침: 그릭요거트 + 블루베리 + 계란"],
-    ["lunch","점심","단백질 메인 · 밥 2/3 · 국물 적게"],
-    ["shake","15:30","쉐이크 + 크레아틴"],
-    ["dinner","19:00","저녁 단백질 50g (부리또)"],
-    ["noalc","하루","술 · 마시는 칼로리 안 먹기"],
-    ["log","21:00","몸 기록 + 운동 가방 챙기기"],
-    ["sleep","22:30","불 끄고 취침 (7시간)"],
-    ...(certDay(d) ? [["cert","23:59","인스타 인증 게시"]] : [])
-  ];
-}
-const itemOn = (r,k) => k==="cert" ? !!r.cert : k==="run" ? !!r.run : !!((r.routine||{})[k]);
-function setItem(r,k,v){ if(k==="cert") r.cert=v; else if(k==="run") r.run=v; else { r.routine = r.routine||{}; r.routine[k]=v; } }
-function routineScore(d){ const r = peek(d), it = d<V2_FROM ? oldRoutineItems(d) : routineItems(d); return {n: it.filter(x => itemOn(r,x[0])).length, total: it.length}; }
-function routineOk(d){ const {n,total} = routineScore(d); return n >= Math.ceil(total*0.7); }
-function routineStreak(){ let k=0, d = routineOk(TODAY) ? TODAY : addDays(TODAY,-1); while(k<400 && routineOk(d)){ k++; d = addDays(d,-1); } return k; }
-
 // ================= 헤더 =================
 function header(){
-  document.getElementById("dateline").textContent = mdw(TODAY);
-  document.getElementById("weekpill").textContent = TODAY<START ? "D-"+diffDays(TODAY,START) : `W${Math.min(weekNo(TODAY),WEEKS)} / ${WEEKS}`;
+  document.getElementById("dateline").textContent = mdw(TODAY) + " · " + (TODAY<START ? "D-"+diffDays(TODAY,START) : `W${Math.min(weekNo(TODAY),WEEKS)}/${WEEKS}`);
+  const L = LEVELS[levelOf(totalAttended())];
+  document.getElementById("lvpill").textContent = `${L[2]} ${L[1]}`;
+  const st = streak(), sp = document.getElementById("streakpill");
+  sp.hidden = st<1; sp.textContent = `🔥 ${st}일`;
   const dd = document.getElementById("ddaypill");
   if(inContract(TODAY)){ const n = diffDays(TODAY,CONTRACT_END); dd.hidden = false; dd.textContent = n===0 ? "계약 마지막 날" : `계약 D-${n}`; dd.classList.toggle("hot", n<=7); }
   else dd.hidden = true;
@@ -472,7 +491,6 @@ const MOTTOS = [
   "근육은 체육관에서 찢고, 식탁에서 짓고, 침대에서 완성된다.",
   "단백질 160g은 선택이 아니라 숙제다.",
   "배달 앱 지웠냐? 그게 오늘 제일 쉬운 운동이다.",
-  "치킨은 보상이다. 20일 통제한 놈만 먹는다.",
   "한 끼 망쳤다고 하루를 버리면 그게 짐승이다. 다음 끼니에 돌아와.",
   "술 한 잔이 일주일 땀을 지운다.",
   "배고픔은 적이 아니다. 지방이 타고 있다는 신호다.",
@@ -546,7 +564,7 @@ function renderWorkout(sec, d){
   const total = L.reduce((a,e)=>a+e[1],0);
   const doneN = L.reduce((a,[n,c]) => a+(rec.ex[n]||[]).slice(0,c).filter(s=>s&&s.ok).length, 0);
   const isT = d===TODAY;
-  sec.append(el(`<div class="card sum" style="--c:${T.c}"><div class="plate">${T.name[0]}</div><div class="sum-t">
+  sec.append(el(`<div class="card sum" style="--c:${T.c}"><div class="plate">${rec.done && type!=="rest" ? "✓" : T.name[0]}</div><div class="sum-t">
     <h2>${T.name} 데이${rec.done && type!=="rest" ? " · 완료" : ""}</h2>
     <p>${T.sub}${type!=="rest" ? ` · <b class="num" style="color:var(--fg)">${doneN} / ${total}</b> 세트` : ""}${!isT ? ` · ${md(d)}` : ""}</p>
     ${type!=="rest" ? `<div class="bar"><b style="width:${total ? doneN/total*100 : 0}%;background:var(--c)"></b></div>` : ""}</div></div>`));
@@ -578,7 +596,7 @@ function renderWorkout(sec, d){
       rec.done = !rec.done; rec.type = type;
       if(rec.done){ S.state.next = (["push","pull","legs"].indexOf(type)+1)%3; stopRest(); }
       save(); writeStatus(); render();
-      if(rec.done && isT) checkRewards();
+      if(rec.done && isT) showCompletion(d);
     };
     sec.append(btn);
   }
@@ -590,7 +608,7 @@ function renderWorkout(sec, d){
   }
   if(isT && rec.done && type!=="rest"){
     const nx = nextPlanned(d);
-    sec.append(el(`<p class="muted" style="text-align:center;margin:0;font-size:13.5px">다음 운동은 <b style="color:var(--fg)">${DOW[nx.dow]}요일 ${TYPES[nx.t].name}</b>예요. 몸 기록 탭에서 체중과 단백질도 적어주세요.</p>`));
+    sec.append(el(`<p class="muted" style="text-align:center;margin:0;font-size:13.5px">다음 운동은 <b style="color:var(--fg)">${DOW[nx.dow]}요일 ${TYPES[nx.t].name}</b>예요. 내일 아침 공복 체중도 잊지 마세요.</p>`));
   }
 }
 function nextPlanned(d){ for(let i=1;i<=7;i++){ const y = addDays(d,i), t = WEEK[parse(y).getDay()]; if(t!=="rest") return {t, dow:parse(y).getDay()}; } return {t:"push", dow:1}; }
@@ -703,22 +721,23 @@ const parseNum = v => { const n = parseFloat(String(v).replace(",", ".")); retur
 
 // ================= 밤 알림 배너 / 팝업 =================
 const LATE_HOUR = 21;
-function lateNeed(){ const r = peek(TODAY); return new Date().getHours()>=LATE_HOUR && (!r.bodyDone || (certDay(TODAY) && attended(TODAY) && !r.cert)); }
+const weighed = r => r.weight!=null || !!r.bodyDone;
+function lateNeed(){ const r = peek(TODAY); return new Date().getHours()>=LATE_HOUR && (!weighed(r) || (certDay(TODAY) && attended(TODAY) && !r.cert)); }
 function lateBanner(sec){
   if(!lateNeed()) return;
   const r = peek(TODAY);
-  const msg = certDay(TODAY) && attended(TODAY) && !r.cert ? "<b>인스타 인증 아직이에요.</b> 23:59까지 워치 사진을 올려야 출석으로 인정돼요." : "<b>오늘 기록하셨나요?</b> 체중, 단백질을 적고 '오늘 몸 상태 등록 완료'를 눌러주세요.";
-  const b = el(`<div class="banner bad">${msg}${S.tab!=="body" && !r.bodyDone ? ' <button class="chip" style="margin-top:8px;--c:var(--ok)">몸 기록으로 가기</button>' : ""}</div>`);
+  const msg = certDay(TODAY) && attended(TODAY) && !r.cert ? "<b>인스타 인증 아직이에요.</b> 23:59까지 워치 사진을 올려야 출석으로 인정돼요." : "<b>오늘 공복 체중을 안 적었어요.</b> 아침에 잰 숫자를 몸 기록에 적어주세요.";
+  const b = el(`<div class="banner bad">${msg}${S.tab!=="body" && !weighed(r) ? ' <button class="chip" style="margin-top:8px;--c:var(--ok)">몸 기록으로 가기</button>' : ""}</div>`);
   const g = b.querySelector("button"); if(g) g.onclick = () => go("body");
   sec.append(b);
 }
 function latePopup(){
-  if(document.querySelector(".modal") || !lateNeed() || peek(TODAY).bodyDone) return;
+  if(document.querySelector(".modal") || !lateNeed() || weighed(peek(TODAY))) return;
   try{ if(localStorage.getItem(LSK+"-popdismiss")===TODAY) return; }catch(e){}
   const m = el(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="lp-t"><div class="box">
     <div class="plate" style="--c:var(--ok);margin:0 auto">밤</div>
-    <h2 id="lp-t">오늘 기록하셨나요?</h2>
-    <p>체중이랑 단백질을 적고 '오늘 몸 상태 등록 완료'를 눌러주세요. 1분이면 끝나요.</p>
+    <h2 id="lp-t">공복 체중 적으셨나요?</h2>
+    <p>오늘 아침에 잰 공복 체중을 적어주세요. 10초면 끝나요.</p>
     <button class="btn" style="--c:var(--ok)">지금 기록하기</button>
     <button class="btn ghost">오늘은 넘어가기</button></div></div>`);
   const [goB, later] = m.querySelectorAll("button");
@@ -729,7 +748,7 @@ function latePopup(){
 async function writeStatus(){
   try{
     const r = peek(TODAY), c = await caches.open("recomp-status");
-    await c.put("./__status", new Response(JSON.stringify({date:TODAY, bodyDone: r.bodyDone ? TODAY : null, certDone: r.cert ? TODAY : null}), {headers:{"content-type":"application/json"}}));
+    await c.put("./__status", new Response(JSON.stringify({date:TODAY, bodyDone: weighed(r) ? TODAY : null, certDone: r.cert ? TODAY : null}), {headers:{"content-type":"application/json"}}));
   }catch(e){}
 }
 
@@ -738,80 +757,35 @@ function renderBody(v){
   const d = TODAY, rec = day(d);
   const sec = el(`<section></section>`);
   lateBanner(sec);
-  sec.append(el(`<h2>오늘 몸 기록</h2>`));
+  if(!inbodyIn(d.slice(0,7)) && d>=START){
+    sec.append(el(`<div class="banner"><b>이번 달 인바디 기록 전이에요.</b> 아침 7시 공복 · 운동 전에 재고 아래에 적어주세요. 한 달에 한 번이면 돼요.</div>`));
+  }
+  sec.append(el(`<h2>오늘 아침 공복 체중</h2>`));
   let vbox = null;
   sec.append(bodyFields(d, rec, true, () => { if(vbox){ const n = verdictCard(); vbox.replaceWith(n); vbox = n; } }));
-  // 단백질
-  const pf = el(`<div class="field"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="lbl">단백질 (목표 150~170g)</span><span class="num" id="pv"></span></div>
-    <div class="bar"><b id="pb"></b></div><div class="quick"></div><span class="hint" id="premain"></span></div>`);
-  const paintP = () => {
-    const p = rec.protein||0;
-    pf.querySelector("#pv").innerHTML = `<b style="font-size:22px">${p}</b> / ${PROTEIN} g`;
-    pf.querySelector("#pb").style.width = Math.min(100, p/PROTEIN*100)+"%";
-    const left = PROTEIN-p, e = pf.querySelector("#premain");
-    e.textContent = left>0 ? `오늘 남은 단백질 ${left}g` : "오늘 목표 달성"; e.style.color = left>0 ? "" : "var(--ok)";
-  };
-  [["아침",30],["점심",30],["쉐이크",25],["부리또",50],["고등어+햇반",35],["",10],["",-10]].forEach(([t,n]) => {
-    const b = el(`<button>${t ? t+" " : ""}<b>${n>0?"+":"−"}${Math.abs(n)}</b></button>`);
-    b.onclick = () => { rec.protein = Math.max(0,(rec.protein||0)+n); save(); paintP(); };
-    pf.querySelector(".quick").append(b);
-  });
-  paintP();
-  sec.append(pf);
-  if(certDay(d)) sec.append(toggleRow("인스타 인증 게시", "워치 운동 사진 · 23:59까지", !!rec.cert, val => { rec.cert = val; save(); writeStatus(); render(); }));
-  renderRoutine(sec, d);
-  const doneB = el(`<button class="btn${rec.bodyDone?" ghost":""}" style="--c:var(--ok)">${rec.bodyDone ? "오늘 몸 상태 등록 완료됨 · 다시 열기" : "오늘 몸 상태 등록 완료"}</button>`);
-  doneB.onclick = () => { rec.bodyDone = !rec.bodyDone; save(); writeStatus(); render(); };
-  sec.append(doneB);
-  if(rec.bodyDone) sec.append(el(`<p class="muted" style="margin:0;text-align:center;font-size:13px">오늘 기록 끝. 오늘 밤 알림은 조용히 지나가요.</p>`));
+  sec.append(el(`<p class="muted" style="margin:0;font-size:12.5px">일어나서 화장실 다녀온 뒤, 아무것도 먹기 전에 재요. 적으면 바로 오늘 기록 완료예요.</p>`));
   sec.append(el(`<h2 style="margin-top:8px">이번 주 판정</h2>`));
   vbox = verdictCard(); sec.append(vbox);
-  sec.append(el(`<p class="muted" style="margin:0;font-size:12.5px">기준: 평일 2,100 · 주말 1,900kcal · 단백질 150~170g. 체중이 그대로여도 허리둘레가 줄고 근력이 오르면 잘 가고 있는 거예요.</p>`));
+  sec.append(el(`<p class="muted" style="margin:0;font-size:12.5px">하루 체중은 물·나트륨·크레아틴 때문에 오르내려요. 주간 평균으로만 판단해요. 기준: 평일 2,100 · 주말 1,900kcal.</p>`));
+  if(!inbodyIn(d.slice(0,7)) && d>=START){
+    sec.append(el(`<h2 style="margin-top:8px">이번 달 인바디</h2>`));
+    sec.append(inbodyForm());
+  }
   v.append(sec);
 }
 function bodyFields(d, rec, big, onWeight){
-  const wrap = el(`<div style="display:flex;flex-direction:column;gap:10px"></div>`);
   const prevW = lastWeight(d), a7 = avg7(addDays(d,-1));
-  const wf = el(`<label class="field"><span class="lbl">아침 공복 체중</span><span class="in"><input inputmode="decimal" placeholder="${prevW ? fmt(prevW) : "88"}"><span class="unit">kg</span></span><span class="hint">${prevW ? `지난 기록 ${fmt(prevW)}kg` : "매일 같은 조건으로 재요"}${a7 ? ` · 7일 평균 ${fmt(a7)}kg` : ""}</span></label>`);
-  const wi = wf.querySelector("input"); wi.value = rec.weight ?? "";
+  const wf = el(`<label class="field"><span class="lbl">아침 공복 체중</span><span class="in"><input inputmode="decimal" placeholder="${prevW ? fmt(prevW) : "88"}"><span class="unit">kg</span></span><span class="hint"></span></label>`);
+  const wi = wf.querySelector("input"), hint = wf.querySelector(".hint"); wi.value = rec.weight ?? "";
   if(!big) wi.style.fontSize = "20px";
-  wi.oninput = () => { rec.weight = parseNum(wi.value); save(); if(onWeight) onWeight(); };
-  wrap.append(wf);
-  const g = el(`<div class="grid2"></div>`);
-  const mk = (key, label, unit, ph) => {
-    const f = el(`<label class="field"><span class="lbl">${label}</span><span class="in"><input inputmode="numeric" placeholder="${ph}" style="font-size:20px"><span class="unit">${unit}</span></span></label>`);
-    const i = f.querySelector("input"); i.value = rec[key] ?? "";
-    i.oninput = () => { const n = parseInt(String(i.value).replace(/[^\d]/g,"")); rec[key] = isNaN(n) ? null : n; save(); };
-    return f;
-  };
-  g.append(mk("burn","소모 칼로리 (워치)","kcal","2800"), mk("steps","걸음 수","보","9000"));
-  wrap.append(g);
-  if(!big){
-    const pf = el(`<label class="field"><span class="lbl">단백질</span><span class="in"><input inputmode="numeric" placeholder="0" style="font-size:20px"><span class="unit">g</span></span></label>`);
-    const i = pf.querySelector("input"); i.value = rec.protein ?? "";
-    i.oninput = () => { const n = parseInt(i.value); rec.protein = isNaN(n) ? null : n; save(); };
-    wrap.append(pf);
-  }
-  return wrap;
-}
-function renderRoutine(sec, d){
-  const rec = day(d);
-  const box = el(`<div class="field"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="lbl">오늘의 루틴 (70% 이상이면 통제한 날)</span><span class="num muted" id="rt-cnt" style="font-size:13px"></span></div>
-    <div class="bar"><b id="rt-bar"></b></div><div class="rt-list"></div></div>`);
   const paint = () => {
-    const {n,total} = routineScore(d), need = Math.ceil(total*0.7);
-    box.querySelector("#rt-cnt").textContent = `${n} / ${total}`;
-    const b = box.querySelector("#rt-bar"); b.style.width = (n/total*100)+"%"; b.style.background = n>=need ? "var(--ok)" : "var(--warn)";
+    const base = `${prevW ? `지난 기록 ${fmt(prevW)}kg` : "매일 같은 조건으로 재요"}${a7 ? ` · 7일 평균 ${fmt(a7)}kg` : ""}`;
+    hint.textContent = rec.weight!=null ? `✓ 기록됨 · ${base}` : base;
+    hint.style.color = rec.weight!=null ? "var(--ok)" : "";
   };
-  routineItems(d).forEach(([k,t,nm]) => {
-    const b = el(`<button class="rt-item" aria-pressed="${itemOn(rec,k)}"><span class="tm">${t}</span><span class="nm">${nm}</span><span class="bx">✓</span></button>`);
-    b.onclick = () => { const was = routineOk(d); setItem(rec, k, !itemOn(rec,k)); b.setAttribute("aria-pressed", itemOn(rec,k)); save(); paint();
-      if(k==="cert") writeStatus();
-      if(!was && routineOk(d)) checkRewards(); };
-    box.querySelector(".rt-list").append(b);
-  });
+  wi.oninput = () => { rec.weight = parseNum(wi.value); rec.bodyDone = rec.weight!=null; save(); if(d===TODAY) writeStatus(); paint(); if(onWeight) onWeight(); };
   paint();
-  sec.append(box);
+  return wf;
 }
 function verdictCard(){
   const ws = weekStart(TODAY);
@@ -844,18 +818,19 @@ function renderHistory(v){
   ["월","화","수","목","금","토","일"].forEach(w => cal.append(el(`<span class="wd">${w}</span>`)));
   const first = new Date(y, m-1, 1), off = (first.getDay()+6)%7, n = new Date(y, m, 0).getDate();
   for(let i=0;i<off;i++) cal.append(el(`<span class="c blank"></span>`));
-  const missed = new Set(missedWeekdays());
+  const missed = new Set(missedWeekdays()), pw = perfectWeekDays();
   for(let i=1;i<=n;i++){
     const ds = `${y}-${pad(m)}-${pad(i)}`, r = peek(ds);
     const t = (r.done && r.type && r.type!=="rest") ? r.type : (r.planB || r.run) ? "run" : null;
-    const cls = ["c"]; if(t) cls.push("done"); if(ds>TODAY) cls.push("fut"); if(ds===TODAY) cls.push("today"); if(ds===sel) cls.push("sel"); if(missed.has(ds)) cls.push("miss");
+    const cls = ["c"]; if(t) cls.push("st"); if(t && r.cert) cls.push("gold"); if(pw.has(ds)) cls.push("pw"); if(ds===S.justStamped) cls.push("draw"); if(ds>TODAY) cls.push("fut"); if(ds===TODAY) cls.push("today"); if(ds===sel) cls.push("sel"); if(missed.has(ds)) cls.push("miss");
     const icons = (r.weight ? "●" : "") + (r.cert ? "✓" : "");
-    const b = el(`<button class="${cls.join(" ")}" style="${t ? `--tc:${TCOL[t]}` : ""}" aria-label="${mdw(ds)}"><span>${i}</span><span class="k">${t ? (t==="run" ? "런" : TYPES[t].name[0]) : ""}</span><span class="ic">${icons}</span></button>`);
+    const b = el(`<button class="${cls.join(" ")}" style="${t ? `--tc:${TCOL[t]}` : ""}" aria-label="${mdw(ds)}">${t ? CIRC : ""}<span>${i}</span><span class="k">${t ? (t==="run" ? "런" : TYPES[t].name[0]) : ""}</span><span class="ic">${icons}</span></button>`);
     b.onclick = () => { S.hist = ds; S.histEdit = false; render(); };
     cal.append(b);
   }
   sec.append(cal);
-  sec.append(el(`<div class="legend"><span><i style="background:var(--push)"></i>밀기</span><span><i style="background:var(--pull)"></i>당기기</span><span><i style="background:var(--legs)"></i>하체</span><span><i style="background:var(--run)"></i>러닝·플랜B</span><span>● 체중</span><span>✓ 인증</span><span><i style="border:1.5px dashed var(--bad)"></i>빠진 평일</span></div>`));
+  sec.append(el(`<div class="legend"><span><i style="background:var(--push)"></i>밀기</span><span><i style="background:var(--pull)"></i>당기기</span><span><i style="background:var(--legs)"></i>하체</span><span><i style="background:var(--run)"></i>러닝·플랜B</span><span>● 체중</span><span><i style="border:2px solid #d4a017;border-radius:50%"></i>인증까지 완료</span><span><i style="background:#d4a017;height:4px"></i>완벽한 주</span><span><i style="border:1.5px dashed var(--bad)"></i>빠진 평일</span></div>`));
+  S.justStamped = null;
   dayDetail(sec, sel);
   renderCopy(sec);
   v.append(sec);
@@ -958,10 +933,13 @@ function renderProgress(v){
   const k = el(`<div class="kpis"></div>`);
   k.append(el(`<div class="kpi"><span class="lbl">체중 (7일 평균)</span><span class="v">${a!=null ? fmt(a) : "–"}<small> kg</small></span><span class="d">${a!=null ? `시작 ${BASE.weight}kg 대비 ${a-BASE.weight>0?"+":""}${fmt(a-BASE.weight)}` : "체중을 적어주세요"} · 목표 ${GOAL_W[0]}~${GOAL_W[1]}</span></div>`));
   k.append(el(`<div class="kpi"><span class="lbl">체지방률</span><span class="v">${lastIb ? fmt(lastIb.bf) : "–"}<small> %</small></span><span class="d">${lastIb ? md(lastIb.d)+" 측정" : ""}${nextCk ? ` · ${parse(nextCk[0]).getMonth()+1}월 목표 ${nextCk[1]}%` : ""}</span></div>`));
-  k.append(el(`<div class="kpi"><span class="lbl">이번 주 운동</span><span class="v">${wk}<small> / 5</small></span><span class="d">루틴 연속 ${routineStreak()}일</span></div>`));
+  k.append(el(`<div class="kpi"><span class="lbl">이번 주 운동</span><span class="v">${wk}<small> / 5</small></span><span class="d">🔥 평일 연속 ${streak()}일</span></div>`));
   if(inContract(TODAY) || TODAY<=addDays(CONTRACT_END,7)) k.append(el(`<div class="kpi"><span class="lbl">계약 출석</span><span class="v" style="color:${miss.length ? "var(--bad)" : "var(--ok)"}">${miss.length ? `빠진 날 ${miss.length}` : "전부 출석"}</span><span class="d">${inContract(TODAY) ? `2/4까지 D-${diffDays(TODAY,CONTRACT_END)}` : "계약 종료"}${miss.length ? ` · ${miss.slice(-3).map(md).join(", ")}` : " · 앱 기록 기준"}</span></div>`));
-  else k.append(el(`<div class="kpi"><span class="lbl">통제한 날</span><span class="v">${controlledDays()}<small> 일</small></span><span class="d">루틴 70% 이상</span></div>`));
+  else k.append(el(`<div class="kpi"><span class="lbl">누적 출석</span><span class="v">${totalAttended()}<small> 회</small></span><span class="d">${LEVELS[levelOf(totalAttended())][1]}</span></div>`));
   sec.append(k);
+  renderLevel(sec);
+  if(TODAY>=START) sec.append(chainCard());
+  renderBadges(sec);
 
   sec.append(el(`<h2 style="margin-top:6px">체중 변화</h2>`));
   const pts = [{d:BASE.date, w:BASE.weight}, ...Object.keys(S.days).sort().filter(k => S.days[k].weight && k!==BASE.date).map(k => ({d:k, w:S.days[k].weight}))];
@@ -981,7 +959,6 @@ function renderProgress(v){
   }
   sec.append(grid);
 
-  renderRewards(sec);
   renderBackup(sec);
   renderNotify(sec);
   v.append(sec);
@@ -1013,6 +990,30 @@ function weightChart(pts){
   box.append(el(pts.length>=2 ? `<div class="legend" style="padding:4px 6px"><span><i style="background:var(--faint);border-radius:50%"></i>매일 체중</span><span><i style="background:var(--fg);height:3px"></i>7일 평균</span></div>` : `<div class="empty">몸 기록 탭에 아침 체중을 적으면 여기에 선이 그려져요.</div>`));
   return box;
 }
+const hasIb = r => r && (r.bf!=null || r.smm!=null || r.waist!=null || r.ibw!=null);
+const inbodyIn = mon => Object.keys(S.days).some(k => k.startsWith(mon) && hasIb(S.days[k]));
+function inbodyForm(){
+  const f = el(`<div class="field"><span class="lbl">인바디 · 허리둘레 (한 달에 한 번 · 아침 7시 공복 · 운동 전)</span>
+    <div class="ibform"><label>측정일<input type="date" name="d"></label><label>체중 kg<input inputmode="decimal" name="w"></label>
+    <label>체지방률 %<input inputmode="decimal" name="bf"></label><label>골격근량 kg<input inputmode="decimal" name="smm"></label>
+    <label>허리둘레 cm<input inputmode="decimal" name="waist"></label><label>&nbsp;<button class="btn" style="--c:var(--ok);padding:9px">저장</button></label></div>
+    <span class="hint">달마다 한 번만 남아요. 같은 달에 다시 저장하면 그 달 기록이 바뀌어요. 지난달 기록은 측정일을 바꿔서 넣으면 돼요.</span></div>`);
+  const inp = n => f.querySelector(`[name="${n}"]`);
+  inp("d").value = TODAY; inp("d").max = TODAY;
+  const fill = () => { const mon = inp("d").value.slice(0,7); const k = Object.keys(S.days).find(k => k.startsWith(mon) && hasIb(S.days[k])); const r = k ? S.days[k] : {};
+    inp("w").value = r.ibw ?? ""; inp("bf").value = r.bf ?? ""; inp("smm").value = r.smm ?? ""; inp("waist").value = r.waist ?? ""; };
+  inp("d").onchange = fill; fill();
+  f.querySelector("button").onclick = () => {
+    const d = inp("d").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || d>TODAY) return;
+    const vals = {ibw:parseNum(inp("w").value), bf:parseNum(inp("bf").value), smm:parseNum(inp("smm").value), waist:parseNum(inp("waist").value)};
+    if(Object.values(vals).every(v => v==null)) return;
+    for(const k of Object.keys(S.days)) if(k.startsWith(d.slice(0,7)) && k!==d) for(const key of ["ibw","bf","smm","waist"]) delete S.days[k][key];
+    const r = day(d);
+    for(const [key,v] of Object.entries(vals)){ if(v!=null) r[key] = v; else delete r[key]; }
+    save(); render(); achievePopup();
+  };
+  return f;
+}
 function renderInbody(sec, rows){
   sec.append(el(`<h2 style="margin-top:6px">인바디 · 체지방</h2>`));
   // 체지방률 그래프 + 월별 목표
@@ -1040,23 +1041,7 @@ function renderInbody(sec, rows){
   const tb = el(`<div class="tablebox"><table><thead><tr><th>날짜</th><th>체중</th><th>체지방</th><th>골격근</th><th>허리</th></tr></thead><tbody></tbody></table></div>`);
   [...rows].reverse().forEach(r => tb.querySelector("tbody").append(el(`<tr><td>${md(r.d)}${r.base ? " 시작" : ""}</td><td>${fmt(r.w)}</td><td>${r.bf!=null ? fmt(r.bf)+"%" : "–"}</td><td>${fmt(r.smm)}</td><td>${fmt(r.waist)}</td></tr>`)));
   sec.append(tb);
-  // 입력
-  const f = el(`<div class="field"><span class="lbl">인바디 · 허리둘레 기록 (아침 7시 공복 · 운동 전 · 같은 조건)</span>
-    <div class="ibform"><label>날짜<input type="date" name="d"></label><label>체중 kg<input inputmode="decimal" name="w"></label>
-    <label>체지방률 %<input inputmode="decimal" name="bf"></label><label>골격근량 kg<input inputmode="decimal" name="smm"></label>
-    <label>허리둘레 cm<input inputmode="decimal" name="waist"></label><label>&nbsp;<button class="btn" style="--c:var(--ok);padding:9px">저장</button></label></div>
-    <span class="hint" id="ib-msg">지난 측정값도 날짜를 바꿔서 넣을 수 있어요. 빈 칸은 그대로 둬요.</span></div>`);
-  const inp = n => f.querySelector(`[name="${n}"]`);
-  inp("d").value = TODAY; inp("d").max = TODAY;
-  const fill = () => { const r = peek(inp("d").value); inp("w").value = r.ibw ?? ""; inp("bf").value = r.bf ?? ""; inp("smm").value = r.smm ?? ""; inp("waist").value = r.waist ?? ""; };
-  inp("d").onchange = fill; fill();
-  f.querySelector("button").onclick = () => {
-    const d = inp("d").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-    const r = day(d);
-    for(const [n,key] of [["w","ibw"],["bf","bf"],["smm","smm"],["waist","waist"]]){ const v = parseNum(inp(n).value); if(v!=null) r[key] = v; else delete r[key]; }
-    save(); render();
-  };
-  sec.append(f);
+  sec.append(inbodyForm());
 }
 function exSeries(name){
   const low = LOWER_BETTER(name), out = [];
@@ -1106,30 +1091,153 @@ function exChart(n, pts, c){
   return box;
 }
 
-// ================= 보상 (치킨) =================
-const CHICKEN_EVERY = 20;
-function rewards(){ S.state.chickens = S.state.chickens || []; S.state.chickenShown = S.state.chickenShown || 0; return S.state; }
-function controlledDays(){ return Object.keys(S.days).filter(k => k<=TODAY && routineOk(k)).length; }
-function chickenStatus(){ const R = rewards(), tot = controlledDays(), earned = Math.floor(tot/CHICKEN_EVERY); return {tot, earned, avail: Math.max(0, earned-R.chickens.length), prog: tot % CHICKEN_EVERY}; }
-function checkRewards(){
-  const R = rewards(), c = chickenStatus();
-  if(c.earned > R.chickenShown){ R.chickenShown = c.earned; saveState();
-    celebrate("치킨 획득", `통제한 날 ${c.tot}일. 치킨 반 마리 먹을 자격이 생겼어요.`, "구운 치킨·순살 · 맥주 대신 제로콜라 · 다음 날은 원래 식단으로."); }
+// ================= 성취 (레벨 · 연속 · 체인 · 배지 · 완료 연출) =================
+const CIRC = `<svg class="circ" viewBox="0 0 40 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M22 3.5 C 33 3, 38.5 12, 37.5 23 C 36.5 34, 28.5 41, 19 40.5 C 9 40, 2.5 31, 3.5 20.5 C 4.5 10, 11.5 4, 25 5.5"/></svg>`;
+const CONTRACT_DAYS = (() => { const a = []; for(let d=START; d<=CONTRACT_END; d=addDays(d,1)) if(isWeekday(d)) a.push(d); return a; })();
+const LEVELS = [[0,"짐승","🐗"],[5,"원시인","🪨"],[15,"수련생","🥋"],[30,"전사","⚔️"],[60,"사람","🧍"],[110,"초인","⚡"]];
+const levelOf = n => { let i = 0; LEVELS.forEach((l,k) => { if(n>=l[0]) i = k; }); return i; };
+const totalAttended = () => Object.keys(S.days).filter(k => k<=TODAY && attended(k)).length;
+function streak(){
+  let n = 0, d = TODAY;
+  if(!(isWeekday(d) && attended(d))) d = addDays(d,-1);
+  for(let i=0;i<500;i++){ if(!isWeekday(d)){ d = addDays(d,-1); continue; } if(d<START || !attended(d)) break; n++; d = addDays(d,-1); }
+  return n;
 }
-function renderRewards(sec){
-  const R = rewards(), c = chickenStatus();
-  sec.append(el(`<h2 style="margin-top:6px">보상 · 치킨</h2>`));
-  const card = el(`<div class="field"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="lbl">다음 치킨까지</span><span class="num muted" style="font-size:13px">${c.prog} / ${CHICKEN_EVERY}일</span></div>
-    <div class="bar" style="height:14px"><b style="width:${c.prog/CHICKEN_EVERY*100}%;background:var(--legs)"></b></div>
-    <span class="hint">통제한 날(루틴 70% 이상)이 ${CHICKEN_EVERY}일 쌓일 때마다 치킨 반 마리. 연속이 아니어도 돼요. 지금까지 통제한 날 ${c.tot}일.</span></div>`);
-  if(c.avail>0){
-    const b = el(`<div class="verdict" style="--vc:var(--legs);margin-top:6px"><span class="dot"></span><div><b>먹을 수 있는 치킨 ${c.avail}번</b><p>구운 치킨·순살 반 마리 · 제로콜라 · 다음 날은 원래 식단</p><div class="quick" style="margin-top:8px"><button>치킨 먹었어요</button></div></div></div>`);
-    b.querySelector("button").onclick = () => { R.chickens.push(TODAY); saveState(); render(); };
-    card.append(b);
+function maxStreak(){ let best = 0, cur = 0; for(let d=START; d<=TODAY; d=addDays(d,1)){ if(!isWeekday(d)) continue; if(attended(d)){ cur++; best = Math.max(best,cur); } else if(d<TODAY) cur = 0; } return best; }
+function perfectWeeks(){ const out = []; for(let ws=weekStart(START); ws<=TODAY; ws=addDays(ws,7)){ let ok = true; for(let i=0;i<5;i++){ const d = addDays(ws,i); if(d>TODAY || !attended(d)){ ok = false; break; } } if(ok) out.push(ws); } return out; }
+function perfectWeekDays(){ const s = new Set(); perfectWeeks().forEach(ws => { for(let i=0;i<5;i++) s.add(addDays(ws,i)); }); return s; }
+function maxW(name){ let m = null; for(const k of Object.keys(S.days)) for(const x of ((S.days[k].ex||{})[name]||[])) if(okSet(x) && x.r>=1 && (m==null || x.w>m)) m = x.w; return m; }
+function stats(){
+  const tot = totalAttended(), days = Object.keys(S.days).filter(k => k<=TODAY);
+  const as = exSeries("어시스트 풀업");
+  const bfs = days.map(k => S.days[k].bf).filter(v => v!=null);
+  const dl = DELOAD.some(w => { const ws = addDays(weekStart(START),(w-1)*7); for(let i=0;i<5;i++){ const d = addDays(ws,i); if(d>TODAY || !attended(d)) return false; } return true; });
+  return { tot, maxSt: maxStreak(), pw: perfectWeeks().length, dl,
+    contract: CONTRACT_DAYS.filter(attended).length,
+    bench: maxW("바벨 벤치프레스") || 0, lp: maxW("레그프레스") || 0,
+    assist: as.length>1 && Math.min(...as.slice(1).map(p=>p.v)) < as[0].v,
+    cert: days.filter(k => S.days[k].cert).length,
+    bf: bfs.length ? Math.min(...bfs) : null };
+}
+const BADGES = [
+  ["first","🎉","첫 걸음","첫 운동 완료", s => s.tot>=1],
+  ["att10","🔟","10회 출석","운동 10번", s => s.tot>=10],
+  ["att30","💪","30회 출석","운동 30번", s => s.tot>=30],
+  ["contract","📜","계약 완주","평일 60일 전부 출석", s => s.contract>=CONTRACT_DAYS.length],
+  ["att100","💯","100회 출석","운동 100번", s => s.tot>=100],
+  ["st10","🔥","10일 연속","평일 연속 출석", s => s.maxSt>=10],
+  ["st20","🌋","20일 연속","평일 연속 출석", s => s.maxSt>=20],
+  ["pw1","🎗️","완벽한 한 주","평일 5일 출석", s => s.pw>=1],
+  ["pw4","🏅","완벽한 4주","완벽한 주 4번", s => s.pw>=4],
+  ["deload","🧘","디로드 완주","디로드 주 5일", s => s.dl],
+  ["b80","🏋️","벤치 80kg","바벨 벤치 80kg", s => s.bench>=80],
+  ["b100","🦍","벤치 100kg","바벨 벤치 100kg", s => s.bench>=100],
+  ["lp150","🦵","레그프레스 150","150kg 이상", s => s.lp>=150],
+  ["lp200","🚀","레그프레스 200","200kg 이상", s => s.lp>=200],
+  ["assist","🪽","보조 줄이기","어시스트 풀업 보조↓", s => s.assist],
+  ["cert30","📸","인증 30회","인스타 인증 30번", s => s.cert>=30],
+  ["bf21","📉","1월 목표","체지방 21% 이하", s => s.bf!=null && s.bf<=21],
+  ["bf17","✨","5월 목표","체지방 17% 이하", s => s.bf!=null && s.bf<=17],
+  ["bf15","🏖️","해변 준비","체지방 15% 이하", s => s.bf!=null && s.bf<=15],
+];
+const earnedBadges = () => { const s = stats(); return BADGES.filter(b => b[4](s)).map(b => b[0]); };
+// 새로 생긴 배지 · 레벨 · 치킨을 찾아서 '본 것'으로 표시
+function collectNews(){
+  const st = S.state, out = {badges:[], level:null};
+  st.badges = st.badges || [];
+  for(const id of earnedBadges()) if(!st.badges.includes(id)){ st.badges.push(id); out.badges.push(BADGES.find(b => b[0]===id)); }
+  const lv = levelOf(totalAttended());
+  if(lv > (st.levelShown||0)){ st.levelShown = lv; out.level = LEVELS[lv]; }
+  if(out.badges.length || out.level){ S.state.newBadges = out.badges.map(b => b[0]); saveState(); }
+  return out;
+}
+function newsHTML(n){
+  let h = "";
+  if(n.level) h += `<div>⬆️ <b>레벨 업! ${n.level[2]} ${n.level[1]}</b></div>`;
+  for(const b of n.badges) h += `<div>${b[1]} <b>배지 획득 · ${b[2]}</b> <span class="muted">${b[3]}</span></div>`;
+  return h;
+}
+function achievePopup(){
+  const n = collectNews();
+  if(!n.badges.length && !n.level) return;
+  if(document.querySelector(".modal")) return;
+  const m = el(`<div class="modal" role="dialog" aria-modal="true"><canvas></canvas><div class="box"><div class="big">축하해요</div><div class="news">${newsHTML(n)}</div><button class="btn" style="--c:var(--ok)">좋아요</button></div></div>`);
+  m.querySelector("button").onclick = () => { m.remove(); render(); };
+  document.body.append(m); confetti(m.querySelector("canvas"));
+  try{ navigator.vibrate && navigator.vibrate([80,60,80]); }catch(e){}
+}
+const VOL_REF = [[5000,"코끼리","마리"],[1000,"경차","대"],[300,"그랜드 피아노","대"]];
+function volumeOf(rec, type){
+  let v = 0, n = 0;
+  for(const [name,c] of exFor(type, rec)) for(const x of ((rec.ex||{})[name]||[]).slice(0,c)) if(x && x.ok){ n++; if(okSet(x) && !LOWER_BETTER(name)) v += x.w*x.r*(name.includes("덤벨") ? 2 : 1); }
+  return {v, n};
+}
+function showCompletion(d){
+  const rec = peek(d), type = rec.type, T = TYPES[type];
+  const {v, n} = volumeOf(rec, type);
+  const prevK = Object.keys(S.days).filter(k => k<d && S.days[k].type===type && S.days[k].done).sort().pop();
+  const pv = prevK ? volumeOf(S.days[prevK], type).v : 0;
+  const pct = pv ? (v-pv)/pv*100 : null;
+  const ref = VOL_REF.find(r => v>=r[0]);
+  const prs = [];
+  for(const [name,c] of exFor(type, rec)){ const best = bestBefore(name, d); let m = null; for(const x of (rec.ex[name]||[]).slice(0,c)){ const p = prOf(name, x, best); if(p) m = p; } if(m) prs.push([name, m]); }
+  const st = streak(), chainN = CONTRACT_DAYS.filter(attended).length;
+  const news = collectNews();
+  const ws = weekStart(d);
+  const strip = [0,1,2,3,4].map(i => { const dd = addDays(ws,i), r = peek(dd), t = attended(dd) ? (r.planB ? "run" : r.type) : null;
+    return `<div class="c${t ? " st" : ""}${dd===d ? " draw" : ""}${t && r.cert ? " gold" : ""}" style="${t ? `--tc:${TCOL[t]}` : ""}">${t ? CIRC : ""}${DOW[i+1]}</div>`; }).join("");
+  const m = el(`<div class="modal" role="dialog" aria-modal="true" aria-label="운동 완료"><canvas></canvas><div class="box done-box" style="--c:${T.c}">
+    <div class="stamp">${T.name[0]}</div>
+    <div class="big">${T.name} 완료!</div>
+    <p>${mdw(d)} · ${n}세트</p>
+    <div class="statg">
+      <div><b>${Math.round(v).toLocaleString()}kg</b><span>오늘 들어 올린 총 무게${ref ? ` · ${ref[1]} ${fmt(v/ref[0])}${ref[2]}` : ""}</span></div>
+      <div><b style="color:${pct==null ? "var(--muted)" : pct>=0 ? "var(--ok)" : "var(--muted)"}">${pct==null ? "첫 기록" : (pct>=0 ? "+" : "")+fmt(pct)+"%"}</b><span>${prevK ? `지난번 ${T.name}(${md(prevK)})보다` : "다음부터 비교해요"}</span></div>
+      <div><b>🔥 ${st}일</b><span>평일 연속 출석</span></div>
+      <div><b>${inContract(d) ? `${chainN} / ${CONTRACT_DAYS.length}` : `${LEVELS[levelOf(totalAttended())][2]} ${totalAttended()}회`}</b><span>${inContract(d) ? "계약 체인" : "누적 출석"}</span></div>
+    </div>
+    <div class="wstrip">${strip}</div>
+    <div class="news">${prs.map(([nm,t]) => `<div class="pr">🔥 <b>신기록</b> ${esc(nm)} · ${t}</div>`).join("")}${newsHTML(news)}</div>
+    ${certDay(d) && !rec.cert ? `<div class="row need" style="text-align:left"><div><div class="t">이제 인스타 인증</div><div class="s">워치 운동 화면 · 헬스장 배경 · 23:59까지</div></div><button class="mini" data-a="cert">올렸어요</button></div>` : ""}
+    <button class="btn" data-a="ok" style="--c:${T.c}">좋아요</button></div></div>`);
+  const cb = m.querySelector('[data-a="cert"]');
+  if(cb) cb.onclick = () => { const r = day(d); r.cert = true; save(); writeStatus(); cb.textContent = "인증 완료 ✓"; cb.disabled = true;
+    const c = m.querySelector(`.wstrip .c:nth-child(${(parse(d).getDay()+6)%7+1})`); if(c){ c.classList.add("gold"); c.classList.remove("draw"); void c.offsetWidth; c.classList.add("draw"); } };
+  m.querySelector('[data-a="ok"]').onclick = () => { m.remove(); render(); };
+  document.body.append(m);
+  setTimeout(() => confetti(m.querySelector("canvas")), 350);
+  try{ navigator.vibrate && navigator.vibrate([60,40,200]); }catch(e){}
+  S.justStamped = d;
+}
+function renderLevel(sec){
+  const tot = totalAttended(), i = levelOf(tot), L = LEVELS[i], N = LEVELS[i+1];
+  const box = el(`<div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div class="lvl"><span class="e">${L[2]}</span><div style="flex:1;min-width:0"><span class="lbl">짐승에서 사람으로 · 레벨 ${i+1}</span><h2>${L[1]}</h2>
+    <span class="muted" style="font-size:12.5px">${N ? `${N[1]}까지 ${N[0]-tot}회 남음 · 누적 출석 ${tot}회` : `최고 레벨 · 누적 출석 ${tot}회`}</span></div></div>
+    ${N ? `<div class="bar"><b style="width:${(tot-L[0])/(N[0]-L[0])*100}%;background:#d4a017"></b></div>` : ""}
+    <div class="ladder">${LEVELS.map((l,k) => `<span class="${k<=i ? "on" : ""}"><i>${l[2]}</i>${l[1]}<small class="num">${l[0]}</small></span>`).join("")}</div></div>`);
+  sec.append(box);
+}
+function chainCard(){
+  const n = CONTRACT_DAYS.filter(attended).length;
+  const box = el(`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">계약 체인 · 평일 ${CONTRACT_DAYS.length}일</span><span class="num" style="font-weight:600">${n} / ${CONTRACT_DAYS.length}</span></div><div class="chain"></div>
+    <span class="hint">출석할 때마다 고리가 하나씩 채워져요. 금색은 인증까지 끝낸 날이에요. 마지막 고리는 2월 4일.</span></div>`);
+  for(const d of CONTRACT_DAYS){
+    const r = peek(d), ok = attended(d);
+    const cls = ["lk"]; if(ok) cls.push(r.cert ? "gold" : "ok"); else if(d<TODAY) cls.push("miss"); if(d===TODAY) cls.push("now");
+    box.querySelector(".chain").append(el(`<span class="${cls.join(" ")}" title="${md(d)}"></span>`));
   }
-  if(R.chickens.length) card.append(el(`<span class="hint">먹은 날: ${R.chickens.map(md).join(", ")}</span>`));
-  sec.append(card);
+  return box;
 }
+function renderBadges(sec){
+  const got = new Set(earnedBadges()), fresh = new Set(S.state.newBadges||[]);
+  sec.append(el(`<h2 style="margin-top:6px">배지 <span class="num muted" style="font-size:14px">${got.size} / ${BADGES.length}</span></h2>`));
+  const g = el(`<div class="badges"></div>`);
+  for(const [id,e,nm,ds] of BADGES) g.append(el(`<div class="bd${got.has(id) ? "" : " lock"}${fresh.has(id) ? " new" : ""}"><i>${e}</i><b>${nm}</b><span>${ds}</span></div>`));
+  sec.append(g);
+  if(fresh.size){ S.state.newBadges = []; saveState(); }
+}
+
 function confetti(cv){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ctx = cv.getContext("2d"), W = cv.width = cv.offsetWidth*devicePixelRatio, H = cv.height = cv.offsetHeight*devicePixelRatio;
@@ -1137,14 +1245,6 @@ function confetti(cv){
   const ps = [...Array(120)].map(() => ({x:W/2, y:H*0.45, vx:(Math.random()-0.5)*W*0.03, vy:-Math.random()*H*0.03-H*0.005, r:(4+Math.random()*5)*devicePixelRatio, c:cols[Math.floor(Math.random()*4)], a:Math.random()*6}));
   let f = 0; (function step(){ ctx.clearRect(0,0,W,H); ps.forEach(p => { p.vy += H*0.0009; p.x += p.vx; p.y += p.vy; p.a += 0.2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); }); if(++f<150) requestAnimationFrame(step); else ctx.clearRect(0,0,W,H); })();
 }
-function celebrate(big, text, sub){
-  if(document.querySelector(".modal")) return;
-  const m = el(`<div class="modal" role="dialog" aria-modal="true"><canvas></canvas><div class="box"><div class="plate" style="--c:var(--ok);margin:0 auto">★</div><div class="big"></div><p class="tx"></p><p class="sb" style="font-size:12.5px"></p><button class="btn" style="--c:var(--ok)">좋아요</button></div></div>`);
-  m.querySelector(".big").textContent = big; m.querySelector(".tx").textContent = text; m.querySelector(".sb").textContent = sub || "";
-  m.querySelector("button").onclick = () => m.remove(); document.body.append(m); confetti(m.querySelector("canvas"));
-  try{ navigator.vibrate && navigator.vibrate([80,60,80]); }catch(e){}
-}
-
 // ================= 백업 =================
 async function exportData(){
   const payload = JSON.stringify({app:"recomp-logbook", version:1, exportedAt:new Date().toISOString(), days:S.days, state:S.state}, null, 1);
@@ -1313,6 +1413,10 @@ let startTab = "today";
 try{ const t = localStorage.getItem(LSK+"-tab"); if(t) startTab = t; }catch(e){}
 try{ const h = location.hash.slice(1); if(["today","body","history","progress"].includes(h)){ startTab = h; history.replaceState(null, "", location.pathname); } }catch(e){}
 lsLoad();
+if(loadOK && !Array.isArray(S.state.badges)){
+  S.state.badges = earnedBadges(); S.state.levelShown = levelOf(totalAttended());
+  saveState();
+}
 if(!loadOK) note("저장된 기록을 읽지 못했어요 · 변화 탭에서 백업 불러오기를 해주세요");
 go(startTab);
 latePopup();

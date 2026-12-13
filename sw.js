@@ -1,6 +1,6 @@
 // 앱 파일을 폰에 캐시해서 오프라인(헬스장 지하 등)에서도 열리게 하고, 밤 9시 알림을 받습니다.
 // 앱을 수정해서 다시 올릴 때는 아래 버전 숫자를 올려주세요.
-const CACHE = "recomp-v67";
+const CACHE = "recomp-v68";
 const STATUS = "recomp-status";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -45,7 +45,7 @@ self.addEventListener("push", e => {
     const certDay = dow > 0 && dow < 6 && t >= CONTRACT[0] && t <= CONTRACT[1];
     if (certDay && !certDone) {
       return self.registration.showNotification("인스타 인증 올렸어요?", {
-        body: "오늘 23:59까지 워치 운동 사진을 부계정에 올려야 출석이에요." + (bodyDone ? "" : " 몸 기록도 같이 적어주세요."),
+        body: "오늘 23:59까지 워치 운동 사진을 부계정에 올려야 출석이에요." + (bodyDone ? "" : " 공복 체중도 같이 적어주세요."),
         icon: "icon-192.png", badge: "icon-192.png", tag: "daily", requireInteraction: true, data: { url: "./#today" }
       });
     }
@@ -55,7 +55,7 @@ self.addEventListener("push", e => {
       });
     }
     return self.registration.showNotification(data.title || "오늘 기록하셨나요?", {
-      body: data.body || "체중, 단백질, 소모 칼로리를 적고 '오늘 몸 상태 등록 완료'를 눌러주세요.",
+      body: data.body || "오늘 아침 공복 체중을 몸 기록에 적어주세요.",
       icon: "icon-192.png", badge: "icon-192.png", tag: "daily", requireInteraction: true, data: { url: "./#body" }
     });
   })());

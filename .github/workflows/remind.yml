@@ -34,7 +34,7 @@ jobs:
             --vapid-pubkey="BLVGyjcStFEaJhKdxQoI0StMtljtBy33G6RDBsw53F-YvrUa46wFRJ0dxnOQ267mvw5r_MoAFpvPAPAZMokWTUs" \
             --vapid-pvtkey="$VAPID_PRIVATE" \
             --ttl=3600 \
-            --payload='{"title":"오늘 기록하셨나요?","body":"체중, 단백질, 소모 칼로리를 적고 오늘 몸 상태 등록 완료를 눌러주세요."}'
+            --payload='{"title":"오늘 기록하셨나요?","body":"오늘 아침 공복 체중을 몸 기록에 적어주세요."}'
 
       # 공개 저장소는 60일 동안 커밋이 없으면 예약 실행이 멈춰요. 50일마다 빈 커밋으로 깨워둡니다.
       - uses: actions/checkout@v4
