@@ -395,7 +395,11 @@ function pickVar(slot, rec){
 }
 // [이름, 세트, 범위, 설명, 자리]
 function exFor(type, rec){ return TYPES[type].ex.map(([n,c,r,a]) => { const p = pickVar(n,rec); return p ? [p[0],c,p[1],p[2],n] : [n,c,r,a,n]; }); }
-function attended(d){ const r = peek(d); return (r.done && r.type && r.type!=="rest") || !!r.planB; }
+// 기록이 초기화돼서, 이 날까지의 계약 평일은 전부 출석으로 쳐요 (실제로 한 번도 안 빠짐)
+const CREDIT_UNTIL = "2026-12-13";
+const credited = d => d>=START && d<=CREDIT_UNTIL && isWeekday(d);
+const doneType = r => (r.done && r.type && r.type!=="rest") ? r.type : r.planB ? "run" : null;
+function attended(d){ return !!doneType(peek(d)) || credited(d); }
 
 // 지난번 기록: 디로드 주간 기록은 평소 날의 기준으로 쓰지 않아요
 function lastSession(name, before){
@@ -475,6 +479,7 @@ function header(){
 const openMap = {};
 function renderToday(v){
   const sec = el(`<section></section>`);
+  recoverBanner(sec);
   lateBanner(sec);
   const w = weekNo(TODAY);
   if(TODAY>=START){
@@ -731,7 +736,7 @@ function verdictCard(){
 }
 
 // ================= 기록 (달력) =================
-const TCOL = {push:"var(--push)", pull:"var(--pull)", legs:"var(--legs)", run:"var(--run)"};
+const TCOL = {push:"var(--push)", pull:"var(--pull)", legs:"var(--legs)", run:"var(--run)", pre:"var(--rest)"};
 function renderHistory(v){
   const sel = S.hist || TODAY;
   const mon = S.month || sel.slice(0,7);
@@ -742,21 +747,21 @@ function renderHistory(v){
   const [pb, nb] = nav.querySelectorAll("button"); pb.onclick = () => shift(-1); nb.onclick = () => shift(1);
   sec.append(nav);
   const cal = el(`<div class="cal"></div>`);
-  ["월","화","수","목","금","토","일"].forEach(w => cal.append(el(`<span class="wd">${w}</span>`)));
-  const first = new Date(y, m-1, 1), off = (first.getDay()+6)%7, n = new Date(y, m, 0).getDate();
+  ["일","월","화","수","목","금","토"].forEach(w => cal.append(el(`<span class="wd">${w}</span>`)));
+  const first = new Date(y, m-1, 1), off = first.getDay(), n = new Date(y, m, 0).getDate();
   for(let i=0;i<off;i++) cal.append(el(`<span class="c blank"></span>`));
   const missed = new Set(missedWeekdays()), pw = perfectWeekDays();
   for(let i=1;i<=n;i++){
     const ds = `${y}-${pad(m)}-${pad(i)}`, r = peek(ds);
-    const t = (r.done && r.type && r.type!=="rest") ? r.type : (r.planB || r.run) ? "run" : null;
+    const t = doneType(r) || (r.run ? "run" : credited(ds) ? "pre" : null);
     const cls = ["c"]; if(t) cls.push("st"); if(t && r.cert) cls.push("gold"); if(pw.has(ds)) cls.push("pw"); if(ds===S.justStamped) cls.push("draw"); if(ds>TODAY) cls.push("fut"); if(ds===TODAY) cls.push("today"); if(ds===sel) cls.push("sel"); if(missed.has(ds)) cls.push("miss");
     const icons = (r.weight ? "●" : "") + (r.cert ? "✓" : "");
-    const b = el(`<button class="${cls.join(" ")}" style="${t ? `--tc:${TCOL[t]}` : ""}" aria-label="${mdw(ds)}">${t ? CIRC : ""}<span>${i}</span><span class="k">${t ? (t==="run" ? "런" : TYPES[t].name[0]) : ""}</span><span class="ic">${icons}</span></button>`);
+    const b = el(`<button class="${cls.join(" ")}" style="${t ? `--tc:${TCOL[t]}` : ""}" aria-label="${mdw(ds)}">${t ? CIRC : ""}<span>${i}</span><span class="k">${t ? (t==="run" ? "런" : t==="pre" ? "출" : TYPES[t].name[0]) : ""}</span><span class="ic">${icons}</span></button>`);
     b.onclick = () => { S.hist = ds; S.histEdit = false; render(); };
     cal.append(b);
   }
   sec.append(cal);
-  sec.append(el(`<div class="legend"><span><i style="background:var(--push)"></i>밀기</span><span><i style="background:var(--pull)"></i>당기기</span><span><i style="background:var(--legs)"></i>하체</span><span><i style="background:var(--run)"></i>러닝·플랜B</span><span>● 체중</span><span><i style="border:2px solid #d4a017;border-radius:50%"></i>인증까지 완료</span><span><i style="background:#d4a017;height:4px"></i>완벽한 주</span><span><i style="border:1.5px dashed var(--bad)"></i>빠진 평일</span></div>`));
+  sec.append(el(`<div class="legend"><span><i style="background:var(--push)"></i>밀기</span><span><i style="background:var(--pull)"></i>당기기</span><span><i style="background:var(--legs)"></i>하체</span><span><i style="background:var(--run)"></i>러닝·플랜B</span><span><i style="background:var(--rest)"></i>출석 (초기화 전)</span><span>● 체중</span><span><i style="border:2px solid #d4a017;border-radius:50%"></i>인증까지 완료</span><span><i style="background:#d4a017;height:4px"></i>완벽한 주</span><span><i style="border:1.5px dashed var(--bad)"></i>빠진 평일</span></div>`));
   S.justStamped = null;
   dayDetail(sec, sel);
   renderCopy(sec);
@@ -769,6 +774,7 @@ function dayDetail(sec, d){
   if(r.done && r.type!=="rest") status.push(`${TYPES[r.type].name} 완료`);
   else if(r.planB) status.push("플랜 B");
   else if(r.run) status.push("러닝");
+  else if(credited(d)) status.push("출석 (초기화 전 기록)");
   else if(d<=TODAY) status.push(d<TODAY && isWeekday(d) && inContract(d) && d>=START ? "운동 기록 없음" : "기록 없음");
   if(certDay(d)) status.push(r.cert ? "인증 ✓" : "인증 –");
   box.append(el(`<div><h2 style="font-size:18px">${mdw(d)}</h2><span class="muted" style="font-size:13px">${status.join(" · ")}</span></div>`));
@@ -1023,7 +1029,11 @@ const CIRC = `<svg class="circ" viewBox="0 0 40 44" preserveAspectRatio="none" a
 const CONTRACT_DAYS = (() => { const a = []; for(let d=START; d<=CONTRACT_END; d=addDays(d,1)) if(isWeekday(d)) a.push(d); return a; })();
 const LEVELS = [[0,"짐승","🐗"],[5,"원시인","🪨"],[15,"수련생","🥋"],[30,"전사","⚔️"],[60,"사람","🧍"],[110,"초인","⚡"]];
 const levelOf = n => { let i = 0; LEVELS.forEach((l,k) => { if(n>=l[0]) i = k; }); return i; };
-const totalAttended = () => Object.keys(S.days).filter(k => k<=TODAY && attended(k)).length;
+function totalAttended(){
+  const set = new Set(Object.keys(S.days).filter(k => k<=TODAY && attended(k)));
+  for(let d=START; d<=CREDIT_UNTIL && d<=TODAY; d=addDays(d,1)) if(credited(d)) set.add(d);
+  return set.size;
+}
 function streak(){
   let n = 0, d = TODAY;
   if(!(isWeekday(d) && attended(d))) d = addDays(d,-1);
@@ -1111,7 +1121,7 @@ function showCompletion(d){
   const st = streak(), chainN = CONTRACT_DAYS.filter(attended).length;
   const news = collectNews();
   const ws = weekStart(d);
-  const strip = [0,1,2,3,4].map(i => { const dd = addDays(ws,i), r = peek(dd), t = attended(dd) ? (r.planB ? "run" : r.type) : null;
+  const strip = [0,1,2,3,4].map(i => { const dd = addDays(ws,i), r = peek(dd), t = doneType(r) || (credited(dd) ? "pre" : null);
     return `<div class="c${t ? " st" : ""}${dd===d ? " draw" : ""}${t && r.cert ? " gold" : ""}" style="${t ? `--tc:${TCOL[t]}` : ""}">${t ? CIRC : ""}${DOW[i+1]}</div>`; }).join("");
   const m = el(`<div class="modal" role="dialog" aria-modal="true" aria-label="운동 완료"><canvas></canvas><div class="box done-box" style="--c:${T.c}">
     <div class="stamp">${T.name[0]}</div>
@@ -1172,6 +1182,32 @@ function confetti(cv){
   const ps = [...Array(120)].map(() => ({x:W/2, y:H*0.45, vx:(Math.random()-0.5)*W*0.03, vy:-Math.random()*H*0.03-H*0.005, r:(4+Math.random()*5)*devicePixelRatio, c:cols[Math.floor(Math.random()*4)], a:Math.random()*6}));
   let f = 0; (function step(){ ctx.clearRect(0,0,W,H); ps.forEach(p => { p.vy += H*0.0009; p.x += p.vx; p.y += p.vy; p.a += 0.2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); }); if(++f<150) requestAnimationFrame(step); else ctx.clearRect(0,0,W,H); })();
 }
+// ================= 예전 기록 되살리기 =================
+const hasRec = r => r && (r.weight!=null || Object.values(r.ex||{}).some(a => (a||[]).some(okSet)));
+function preV2(){ try{ const v = JSON.parse(localStorage.getItem(LSK+"-pre-v2")||"null"); return v && v.days && typeof v.days==="object" ? v : null; }catch(e){ return null; } }
+function recoverable(){ const v = preV2(); if(!v) return []; return Object.keys(v.days).filter(k => hasRec(v.days[k]) && !hasRec(S.days[k])); }
+function recoverOld(){
+  const v = preV2(); if(!v) return 0; let n = 0;
+  for(const [k,old] of Object.entries(v.days)){
+    if(!old || typeof old!=="object") continue;
+    const cur = S.days[k];
+    if(!cur){ S.days[k] = JSON.parse(JSON.stringify(old)); n++; continue; }
+    let changed = false;
+    for(const [f,val] of Object.entries(old)){
+      if(f==="ex" || f==="wu"){ cur[f] = cur[f] || {}; for(const [nm,sets] of Object.entries(val||{})) if(!(cur[f][nm]||[]).some(x => x && (x.w!=null || x.r!=null))){ cur[f][nm] = JSON.parse(JSON.stringify(sets)); changed = true; } }
+      else if(cur[f]==null){ cur[f] = JSON.parse(JSON.stringify(val)); changed = true; }
+    }
+    if(changed) n++;
+  }
+  save(); return n;
+}
+function recoverBanner(sec){
+  const miss = recoverable(); if(!miss.length) return;
+  const b = el(`<div class="banner bad"><b>예전 앱 기록 ${miss.length}일치가 이 폰에 남아 있어요.</b> 지금 화면에 안 보이는 기록이에요. 되살려도 지금 기록은 그대로 두고 빈 곳만 채워요.<div class="quick" style="margin-top:8px"><button>예전 기록 되살리기</button></div></div>`);
+  b.querySelector("button").onclick = () => { const n = recoverOld(); note(`예전 기록 ${n}일치를 되살렸어요`); render(); };
+  sec.append(b);
+}
+
 // ================= 백업 =================
 async function exportData(){
   const payload = JSON.stringify({app:"recomp-logbook", version:1, exportedAt:new Date().toISOString(), days:S.days, state:S.state}, null, 1);
@@ -1214,6 +1250,7 @@ function importData(file, msgEl){
 function renderBackup(sec){
   const lb = S.lastBackup, age = lb ? diffDays(String(lb).slice(0,10), TODAY) : null;
   sec.append(el(`<h2 style="margin-top:6px">백업</h2>`));
+  recoverBanner(sec);
   if(age==null || age>=30) sec.append(el(`<div class="banner"><b>${age==null ? "아직 백업한 적이 없어요" : "마지막 백업이 "+age+"일 전이에요"}</b> · 기록은 이 폰에만 있어서, 폰을 바꾸거나 브라우저 데이터를 지우면 사라져요. 인바디 재는 날 같이 백업하세요.</div>`));
   const box = el(`<div class="field"><span class="lbl">기록 파일</span>
     <div class="quick"><button data-a="save">백업 저장 (.json)</button><button data-a="csv">엑셀용 CSV</button><label style="font:600 13px var(--body);padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);cursor:pointer">백업 불러오기<input type="file" accept="application/json,.json" hidden></label></div>
