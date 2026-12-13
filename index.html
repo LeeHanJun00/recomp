@@ -313,11 +313,6 @@ const CAT = {"라잉 트라이셉스 익스텐션":"고립","덤벨 인클라인
   "랫풀다운 (와이드 그립)":"복합","어시스트 풀업":"복합","어시스트 풀업 (2차)":"복합","T바 로우":"복합","시티드 케이블 로우 (좁은 그립)":"중간","덤벨 슈러그":"고립","리버스 펙덱 플라이":"고립","케이블 사이드 레터럴 레이즈":"고립","덤벨 컬":"고립",
   "레그프레스":"복합","핵스쿼트 머신":"복합","시티드 레그컬":"중간","레그 익스텐션":"고립","레그컬":"중간","힙 어브덕션 머신":"고립","힙 쓰러스트 머신":"중간","앱도미널 크런치 머신":"고립"};
 const REST = {복합:150, 중간:105, 고립:75};
-const PHASES = [
-  {w:[1,8], name:"1단계 · 습관과 자세", tip:"복합 운동은 세트마다 1~2개 여유, 고립 운동 마지막 세트는 한계까지."},
-  {w:[9,16], name:"2단계 · 근성장 본격화", tip:"무게를 올리고 마지막 세트는 1~2개 여유까지."},
-  {w:[17,26], name:"3단계 · 정체 돌파와 마무리", tip:"체지방 마무리. 필요하면 칼로리를 조금 더 조정해요."}
-];
 const DELOAD = [8,16,24];
 
 // ================= 날짜 =================
@@ -385,7 +380,6 @@ const okSet = s => s && s.w!=null && s.r!=null;
 const upRep = (n,range) => (CAT[n]==="복합" || n==="시티드 케이블 로우 (좁은 그립)") ? botRep(range) : topRep(range);
 const stepOf = n => n.includes("어시스트") ? 5 : n.includes("덤벨") ? 2 : n.includes("레그프레스") ? 10 : 2.5;
 const roundTo = (w,s) => Math.round(w/s)*s;
-const phaseOf = w => PHASES.find(p => w>=p.w[0] && w<=p.w[1]) || PHASES[2];
 function typeFor(d){ const r = S.days[d]; return (r && r.type && TYPES[r.type]) ? r.type : WEEK[parse(d).getDay()]; }
 function pickVar(slot, rec){
   const v = VARIANTS[slot]; if(!v) return null;
@@ -481,11 +475,6 @@ function renderToday(v){
   const sec = el(`<section></section>`);
   recoverBanner(sec);
   lateBanner(sec);
-  const w = weekNo(TODAY);
-  if(TODAY>=START){
-    if(isDeload(TODAY)) sec.append(el(`<div class="banner"><b>디로드 주간</b> · 평소 무게의 60%로 가볍게. 제안 무게도 60%로 바뀌어 있어요. 이 주 기록은 다음 주 기준에서 빠져요.</div>`));
-    else { const ph = phaseOf(w); sec.append(el(`<div class="banner ok"><b>${ph.name}</b> · ${ph.tip}</div>`)); }
-  }
   renderWorkout(sec, TODAY);
   v.append(sec);
 }
